@@ -1,0 +1,13 @@
+{
+  "name": "sport-booking-system",
+  "private": true,
+  "description": "Hệ thống đặt sân thể thao - IT3180 (file gốc để deploy: cài backend và chạy server)",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "npm ci --prefix backend --omit=dev",
+    "start": "node backend/src/server.js",
+    "test": "npm test --prefix backend"
+  }
+}

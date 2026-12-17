@@ -1,7 +1,8 @@
 {
-  "name": "court-booking-backend",
+  "name": "sport-booking-backend",
   "version": "1.0.0",
   "private": true,
+  "description": "Hệ thống đặt sân thể thao - IT3180",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -9,10 +10,13 @@
     "seed": "node src/seed.js",
     "test": "node --test"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^11.3.0",
-    "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2"
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3"
   }
 }

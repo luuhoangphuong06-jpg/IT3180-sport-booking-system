@@ -1,111 +1,148 @@
-# Đặt sân thể thao (MVP)
+# Sân Xanh – Hệ thống đặt sân thể thao (IT3180)
 
-Web đặt sân: xem sân, xem giờ trống theo ngày, đặt/hủy sân, trang quản trị cho chủ sân.
+Web đặt sân cho **một cụm sân** gồm 2 sân bóng đá mini, 2 sân cầu lông và 1 sân tennis. Hệ thống giải quyết bốn vấn đề của chủ sân: **trùng lịch, khách bùng kèo, khó theo dõi doanh thu, tốn công trực điện thoại**.
 
-## 1. Cài công cụ (mỗi thành viên làm 1 lần)
+> **Trạng thái:** nhánh `main` hiện chỉ có khung thư mục và cấu hình, **chưa có code nên chưa chạy được**. Từng thành viên sẽ đưa phần của mình lên theo mục 1 và mục 2.
 
-| Công cụ | Dùng để | Tải về |
-|---|---|---|
-| **VS Code** | Viết code (cả frontend lẫn backend) | code.visualstudio.com |
-| **Node.js 20+ (LTS)** | Chạy backend (JavaScript ngoài trình duyệt) | nodejs.org |
-| **Git** + tài khoản **GitHub** | Chia sẻ code cho cả nhóm | git-scm.com |
-| **Postman** | Gọi thử API không cần giao diện | postman.com |
-| **DB Browser for SQLite** | Mở file database xem dữ liệu | sqlitebrowser.org |
-| **Chrome** (F12 → tab Network) | Xem frontend gọi API thế nào | |
+> Đây là sản phẩm thử nghiệm cho môn học: việc đặt cọc chỉ mang tính hình thức. Mã QR và thông tin chuyển khoản là **mô phỏng**, không có giao dịch thật.
 
-Extension VS Code nên cài: *ESLint*, *Prettier*, *GitLens*.
+## 1. Phân công
 
-## 2. Chạy dự án
+Mỗi file chỉ thuộc **một** thành viên. Không sửa file của người khác khi chưa trao đổi, nhờ vậy lúc gộp code không bị xung đột.
+
+| Thành viên | Phần việc | Backend (`backend/`) | Frontend (`frontend/`) |
+|---|---|---|---|
+| TV1 | Nền tảng, đăng ký, đăng nhập, hồ sơ, dữ liệu mẫu | `src/app.js`, `src/server.js`, `src/db.js`, `src/seed.js`, `src/errors.js`, `src/validate.js`, `src/middleware/auth.js`, `src/routes/auth.js`, `src/routes/profile.js`, `tests/helpers.js`, `tests/auth.test.js` | `js/pages/auth.js`, `js/pages/profile.js` |
+| TV2 | Quy tắc nghiệp vụ, quản lý sân và giá, báo cáo doanh thu | `src/rules/` (`time`, `slots`, `pricing`, `booking`, `index`), `src/routes/adminCourts.js`, `src/routes/reports.js`, `tests/rules.test.js`, `tests/admin-courts.test.js`, `tests/reports.test.js` | `js/pages/admin-courts.js`, `js/pages/report.js` |
+| TV3 | Luồng đặt sân của khách, trang chủ | `src/bookingView.js`, `src/routes/courts.js`, `src/routes/bookings.js`, `tests/bookings.test.js` | `js/pages/courts.js`, `js/pages/court.js`, `js/pages/my-bookings.js`, `js/court-art.js`, `js/motion.js`, `css/home.css`, `img/` |
+| TV4 | Quầy nhân viên: lịch sân, đặt hộ, nhận cọc, thu tiền, đổi ca, hủy | `src/routes/staff.js`, `tests/staff.test.js` | `js/pages/schedule.js` |
+| TV5 | Khung giao diện, quản lý tài khoản, đánh giá sân | `src/routes/adminUsers.js`, `src/routes/reviews.js`, `tests/admin-users.test.js`, `tests/reviews.test.js` | `index.html`, `css/style.css`, `fonts/`, `js/api.js`, `js/ui.js`, `js/app.js`, `js/pages/admin-users.js` |
+
+**Thứ tự gộp:** TV1 và TV2 trước, rồi TV3, cuối cùng TV4 và TV5. `src/app.js` nạp tất cả các route, nên ứng dụng và các test API chỉ chạy được khi đủ cả 5 phần. Riêng `tests/rules.test.js` chạy được ngay khi có `src/errors.js` và `src/rules/`.
+
+## 2. Cách đưa phần của mình lên
+
+```bash
+git clone https://github.com/luuhoangphuong06-jpg/IT3180-sport-booking-system.git
+cd IT3180-sport-booking-system
+git switch -c feature/tv1-nen-tang     # đổi theo bảng dưới
+
+# chép hoặc viết các file thuộc phần của mình vào đúng thư mục, rồi:
+git status                             # chỉ nên thấy file của mình
+git add backend frontend
+git commit -m "feat(auth): đăng ký, đăng nhập, hồ sơ"
+git push -u origin feature/tv1-nen-tang
+```
+
+Sau đó mở **Pull request** vào `main` trên GitHub, nhờ một thành viên khác xem rồi mới gộp.
+
+| Thành viên | Tên nhánh |
+|---|---|
+| TV1 | `feature/tv1-nen-tang` |
+| TV2 | `feature/tv2-quy-tac-doanh-thu` |
+| TV3 | `feature/tv3-khach-dat-san` |
+| TV4 | `feature/tv4-quay-nhan-vien` |
+| TV5 | `feature/tv5-giao-dien-tai-khoan` |
+
+- Trước commit đầu tiên, kiểm tra `git config user.name` và `git config user.email` là của mình, để GitHub ghi đúng người.
+- Commit message viết tiếng Việt, theo dạng `feat(...)`, `fix(...)`, `test(...)`, `docs(...)`, `chore(...)`.
+- Không push thẳng lên `main`. Không commit `node_modules/`, `.env`, `backend/data/`.
+- File `.gitkeep` chỉ để Git giữ thư mục rỗng, cứ để nguyên.
+
+## 3. Cấu trúc thư mục
+
+```
+backend/
+  src/
+    middleware/     JWT, phân quyền theo vai trò
+    routes/         các API, mỗi nhóm chức năng một file
+    rules/          quy tắc nghiệp vụ BR-01..12
+  tests/            test tự động (node:test)
+frontend/
+  css/  fonts/  img/
+  js/
+    pages/          mỗi trang một file
+```
+
+Công nghệ: Node.js 20+, Express 4, SQLite (better-sqlite3), JWT, bcryptjs. Frontend là HTML, CSS, JS thuần; Express phục vụ luôn thư mục `frontend/`.
+
+Khi đã đủ code:
 
 ```bash
 cd backend
-npm install        # tải thư viện (lần đầu)
-npm start          # chạy server tại http://localhost:3000
-npm run dev        # như trên nhưng tự khởi động lại khi sửa code
-npm test           # chạy test tự động
+npm install
+npm run dev     # http://localhost:3000
+npm test
 ```
 
-Mở trình duyệt vào **http://localhost:3000**. Lần chạy đầu tự tạo database và dữ liệu mẫu:
+## 4. Chức năng
 
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Admin | admin@example.com | admin12345 |
-| Người chơi | nam@example.com | player12345 |
+| Vai trò | Chức năng |
+|---|---|
+| Khách | Đăng ký và đăng nhập. Xem sân, xem ca trống theo ngày kèm giá. Đặt ca và xem thông tin cọc (QR mô phỏng). Xem lượt đặt của tôi, hủy lượt. Đánh giá sân sau khi chơi. Sửa hồ sơ, đổi mật khẩu |
+| Nhân viên | **Lịch sân** (lưới sân × ca theo ngày). Đặt hộ khách gọi điện. Xác nhận đã nhận cọc, thu đủ tiền. Đổi sân hoặc ca, hủy lượt |
+| Chủ sân | Mọi chức năng của nhân viên. Thêm, sửa, ẩn sân. Sửa bảng giá thường và giờ vàng. Tạo tài khoản nhân viên, khóa hoặc mở khóa tài khoản. **Báo cáo doanh thu** theo ngày, tuần, tháng |
 
-## 3. Các phần liên kết với nhau thế nào
+## 5. Quy tắc nghiệp vụ
 
-```
- Trình duyệt (frontend/)            Server (backend/src/)                 Database
- HTML + CSS + JS thuần   --HTTP-->  Express: routes/ -> rules.js  --SQL-->  SQLite
- js/api.js gọi fetch()   <--JSON--  kiểm tra luật, phân quyền    <------   file data/app.db
-```
+| Mã | Quy tắc |
+|---|---|
+| BR-01 | Ca cố định 90 phút, từ 06:00 đến 22:30, tổng 11 ca mỗi ngày |
+| BR-02 | Mỗi sân, mỗi ca chỉ có 1 lượt đặt đang hiệu lực (unique index ở tầng DB, chặn được cả khi 2 người bấm cùng lúc) |
+| BR-03 | Chỉ đặt được ca chưa bắt đầu, trong vòng 7 ngày tới |
+| BR-04 | Mỗi khách giữ tối đa 3 lượt chưa chơi. Nhân viên đặt hộ thì không bị giới hạn |
+| BR-05 | Có 2 mức giá: thường và **giờ vàng** (các ca từ 16:30, cùng cả ngày thứ 7 và chủ nhật). Giá được chốt tại thời điểm đặt |
+| BR-06 | Cọc 30% giá ca, làm tròn đến 1.000đ. Phải cọc trong 30 phút, quá hạn thì lượt đặt tự hủy và nhả sân |
+| BR-07 | Cọc là hình thức: QR mô phỏng, nội dung chuyển khoản `DATSAN <mã>`, nhân viên bấm "Đã nhận cọc" |
+| BR-08 | Hủy khi còn ≥ 24 giờ trước giờ chơi thì được hoàn cọc, muộn hơn thì mất cọc. Lượt chưa cọc hủy tự do |
+| BR-09 | Phần tiền còn lại trả tiền mặt tại quầy |
+| BR-10 | Chỉ đánh giá được lượt đã thanh toán của mình, sau khi ca kết thúc. Mỗi lượt chỉ đánh giá 1 lần |
+| BR-11 | Tài khoản bị khóa thì không đăng nhập được, và phiên đang mở cũng bị đăng xuất |
+| BR-12 | Mật khẩu ≥ 8 ký tự, lưu dạng băm bcrypt. Số điện thoại gồm 10 chữ số |
 
-- **Frontend → Backend:** `frontend/js/api.js` gọi `fetch('/api/...')`, gửi/nhận **JSON**. Sau đăng nhập, mỗi request kèm header `Authorization: Bearer <token>`.
-- **Backend → Database:** `better-sqlite3` chạy câu lệnh SQL trong `routes/*.js`.
-- **Vì sao chung một địa chỉ:** Express phục vụ luôn thư mục `frontend/` (xem `app.js`), nên frontend và API cùng `localhost:3000`, không cần cấu hình CORS.
+Toàn bộ các quy tắc trên đặt trong `backend/src/rules/`. Muốn đổi luật (ví dụ hủy trước 12 giờ) thì chỉ cần sửa ở đó.
 
-## 4. Cấu trúc thư mục
+**Vòng đời lượt đặt:** `Chờ cọc → Đã cọc → Đã thanh toán`. Các nhánh còn lại:
+- `Quá hạn cọc`: tự chuyển khi hết hạn cọc
+- `Đã hủy`: khách hủy và được hoàn cọc (hoặc chưa cọc)
+- `Hủy muộn (mất cọc)`: khách hủy khi còn dưới 24 giờ
+- `Sân đã hủy`: nhân viên hủy, hoàn cọc nếu khách đã cọc
 
-```
-court-booking/
-├─ backend/
-│  ├─ src/
-│  │  ├─ server.js        khởi động server              (Trang)
-│  │  ├─ app.js           ghép routes, xử lý lỗi chung  (Hùng)
-│  │  ├─ db.js            schema + dữ liệu mẫu           (Trang)
-│  │  ├─ rules.js         quy tắc nghiệp vụ BR-01..07    (Minh + Hùng)
-│  │  ├─ auth.js          JWT, phân quyền                (Hùng)
-│  │  └─ routes/          auth, courts, bookings, admin  (Hùng)
-│  └─ tests/              unit test + API test           (Khoa)
-├─ frontend/
-│  ├─ index.html, css/style.css                          (Lan)
-│  └─ js/api.js, js/app.js                               (Lan)
-└─ README.md
-```
+## 6. API
 
-## 5. Danh sách API
+Lỗi luôn trả về dạng `{ "error": "thông báo tiếng Việt" }` kèm mã HTTP:
+
+| Mã | Ý nghĩa |
+|---|---|
+| 400 | Dữ liệu sai |
+| 401 | Chưa đăng nhập |
+| 403 | Không đủ quyền, hoặc tài khoản bị khóa |
+| 404 | Không tìm thấy |
+| 409 | Xung đột (trùng ca, vượt giới hạn) |
 
 | Method | Đường dẫn | Ai gọi | Mô tả |
 |---|---|---|---|
-| POST | /api/auth/register | Khách | Đăng ký |
-| POST | /api/auth/login | Khách | Đăng nhập, nhận token |
-| GET | /api/auth/me | Đã đăng nhập | Thông tin của mình |
-| GET | /api/courts?type= | Ai cũng được | Danh sách sân (lọc theo loại) |
-| GET | /api/courts/:id/slots?date= | Ai cũng được | Khung giờ của 1 sân trong 1 ngày |
-| POST | /api/bookings | Người chơi | Đặt sân `{court_id, date, hour}` |
-| GET | /api/bookings/mine | Người chơi | Lượt đặt của tôi |
-| POST | /api/bookings/:id/cancel | Người chơi | Hủy lượt đặt |
-| GET/POST | /api/admin/courts | Admin | Xem tất cả / thêm sân |
-| PUT | /api/admin/courts/:id | Admin | Sửa, ẩn/hiện sân |
-| GET | /api/admin/bookings?date=&court_id= | Admin | Lượt đặt theo ngày |
-| POST | /api/admin/bookings/:id/cancel | Admin | Hủy lượt đặt của khách |
-
-Lỗi luôn có dạng `{ "error": "thông báo tiếng Việt" }` kèm mã HTTP: 400 dữ liệu sai, 401 chưa đăng nhập, 403 không đủ quyền, 404 không thấy, 409 xung đột (trùng giờ, vượt giới hạn).
-
-## 6. Quy trình Git của nhóm
-
-```bash
-# Người đầu tiên (Trang): tạo repo trên GitHub rồi
-git init && git add . && git commit -m "chore: khởi tạo dự án"
-git branch -M main && git remote add origin <url-repo> && git push -u origin main
-# Các bạn khác
-git clone <url-repo>
-```
-
-Quy tắc:
-1. **Không commit thẳng vào `main`.** Bật *Branch protection* trên GitHub: cần 1 người review mới được merge.
-2. Mỗi việc một nhánh: `feature/dat-san`, `fix/loi-gio-trong`, `docs/srs`.
-3. Mỗi ngày làm: `git pull origin main` rồi mới code. Làm xong: `git push`, mở **Pull Request**, nhờ bạn khác review.
-4. Tin nhắn commit: `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`.
-5. Mỗi người sửa **file của mình** (xem mục 4) để ít xung đột. Cần sửa file người khác thì nhắn trước.
-
-## 7. Biến môi trường (khi deploy)
-
-| Biến | Ý nghĩa |
-|---|---|
-| `PORT` | Cổng server (mặc định 3000) |
-| `JWT_SECRET` | Chuỗi bí mật ký token. **Bắt buộc** khi `NODE_ENV=production` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Tài khoản admin tạo ở lần chạy đầu. **Hãy đổi** khi deploy |
-| `DB_FILE` | Đường dẫn file SQLite |
-
-Lưu ý: nhiều nền tảng miễn phí xóa ổ đĩa khi khởi động lại, file SQLite sẽ mất. Khi deploy ta sẽ xử lý (dùng ổ đĩa bền vững hoặc chuyển sang PostgreSQL miễn phí).
+| POST | /api/auth/register | Khách vãng lai | Đăng ký `{name, email, phone, password}` |
+| POST | /api/auth/login | Khách vãng lai | Đăng nhập, nhận token |
+| GET / PUT | /api/me | Đã đăng nhập | Xem / sửa hồ sơ `{name, phone}` |
+| PUT | /api/me/password | Đã đăng nhập | Đổi mật khẩu `{current_password, new_password}` |
+| GET | /api/court-types | Ai cũng gọi được | Bảng giá |
+| GET | /api/courts?type= | Ai cũng gọi được | Danh sách sân, kèm điểm đánh giá |
+| GET | /api/courts/:id/slots?date= | Ai cũng gọi được | 11 ca của một sân trong một ngày, kèm giá và trạng thái |
+| GET | /api/courts/:id/reviews | Ai cũng gọi được | Đánh giá của sân |
+| POST | /api/bookings | Khách | Đặt ca `{court_id, date, slot}` |
+| GET | /api/bookings/mine | Khách | Lượt đặt của tôi |
+| POST | /api/bookings/:id/cancel | Khách | Hủy lượt đặt |
+| POST | /api/bookings/:id/review | Khách | Đánh giá `{rating, comment}` |
+| GET | /api/staff/schedule?date= | Nhân viên, chủ sân | Lưới sân × ca |
+| POST | /api/staff/bookings | Nhân viên, chủ sân | Đặt hộ `{court_id, date, slot, customer_name, customer_phone}` |
+| POST | /api/staff/bookings/:id/deposit | Nhân viên, chủ sân | Xác nhận đã nhận cọc |
+| POST | /api/staff/bookings/:id/complete | Nhân viên, chủ sân | Thu đủ tiền |
+| POST | /api/staff/bookings/:id/move | Nhân viên, chủ sân | Đổi sân/ca `{court_id, date, slot}`. Trả thêm `refund_due`: tiền cọc thừa phải hoàn khi ca mới rẻ hơn số đã cọc |
+| POST | /api/staff/bookings/:id/cancel | Nhân viên, chủ sân | Hủy lượt đặt |
+| GET / POST | /api/admin/courts | Chủ sân | Xem tất cả / thêm sân |
+| PUT | /api/admin/courts/:id | Chủ sân | Sửa, ẩn/hiện sân |
+| PUT | /api/admin/court-types/:code | Chủ sân | Sửa giá `{normal_price, gold_price}` |
+| GET / POST | /api/admin/users | Chủ sân | Tìm tài khoản / tạo tài khoản nhân viên |
+| PUT | /api/admin/users/:id/lock | Chủ sân | Khóa / mở khóa `{locked}` |
+| GET | /api/admin/reports/revenue?from=&to=&group= | Chủ sân | Doanh thu theo `day`, `week` hoặc `month` |
